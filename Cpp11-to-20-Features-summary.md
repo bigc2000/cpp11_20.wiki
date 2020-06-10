@@ -58,6 +58,8 @@ template <class T> T&& forward (typename remove_reference<T>::type&& arg) noexce
 只要arg不是左值引用，都转换为右值引用；如果arg左值引用，那么不变
  具体实现都是：
 static_cast<decltype(arg)&&>(arg)
+<pre>
+完美转发与move区别
 struct A {
     A(int&& n) { std::cout << "rvalue overload, n=" << n << "\n"; }
     A(const int& n)  { std::cout << "lvalue overload, n=" << n << "\n"; } //必须带const 修饰
@@ -117,8 +119,24 @@ int main(int argc, char*argv[])
  // std::cout << (t3.get()) << std::endl;
   return 0;
 }
+</pre>
 </td>
 </tr>
+<tr>
+<td>
+template< class T, class U >
+struct is_same;
+T和U属于同一类型 （const，volatile 
+typeid
+</td>
+<td>
+<pre>
+std::cout<<typeid(decltype(std::move(2))).name()<<std::endl; //输出 int 或者i，即const & ，&& ，&都去掉了
+  std::cout << std::boolalpha << std::is_same<decltype(2), decltype(std::move(2))>::value << std::endl; // false
+
+  std::cout << std::boolalpha << std::is_same<decltype(2), decltype(std::forward<int&&>(2))>::value << std::endl; //false.但  std::is_same<int &&, decltype(std::forward<int&&>(2))>::value是true
+</pre>
+</td>
 <tr>
 <td>
 constexpr；
